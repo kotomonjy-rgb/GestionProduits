@@ -1,0 +1,114 @@
+@import "tailwindcss";
+
+/* Tableau */
+.table-custom {
+  @apply w-full border-collapse border border-gray-300;
+}
+
+/* En-tête */
+.table-custom thead {
+  @apply bg-gray-400 text-white;
+}
+
+.table-custom th {
+  @apply border border-gray-300 p-3 text-left;
+}
+
+/* Corps du tableau */
+.table-custom tbody tr {
+  @apply hover:bg-blue-50 transition-colors;
+}
+
+.table-custom td {
+  @apply border border-gray-300 p-3;
+}
+
+/* Bouton*/
+
+.btn-primary {
+  @apply rounded-lg bg-blue-600 text-white hover:bg-blue-700 transition;
+}
+
+.btn-success {
+  @apply rounded-lg bg-green-600 text-white hover:bg-green-700 transition;
+}
+
+.btn-danger {
+  @apply rounded-lg bg-red-600 text-white hover:bg-red-700 transition;
+}
+
+.btn-annuler {
+  @apply rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-100 transition;
+}
+
+.btn-secondary {
+  @apply rounded-lg border border-gray-600 text-gray-700 hover:bg-gray-100 transition;
+}
+
+/* Input */
+.input-txb-full {
+  @apply w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500;
+}
+
+.input-txb {
+  @apply px-3 py-2 text-sm border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500;
+}
+
+.btn-container {
+  @apply flex gap-2;
+}
+
+/* Badge */
+.badge {
+  @apply inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold;
+}
+
+.badge-success {
+  @apply bg-green-100 text-green-800;
+}
+
+.badge-danger {
+  @apply bg-red-100 text-red-800;
+}
+
+.badge-info {
+  @apply bg-blue-100 text-blue-800;
+}
+
+.badge-warning {
+  @apply bg-yellow-100 text-yellow-800;
+}
+
+.badge-secondary {
+  @apply bg-gray-100 text-gray-800;
+}
+
+.input-select {
+  @apply rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-700 shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200;
+}
+
+.page-titre {
+  @apply text-2xl font-bold text-gray-800 mb-6;
+}
+
+/* Form input */
+.form-label {
+  @apply block text-sm font-medium text-gray-700 mb-2;
+}
+
+.form-text {
+  @apply w-full px-3 py-2 border border-gray-300 focus:ring-2 focus:ring-blue-500;
+}
+
+.form-textarea {
+  @apply w-full px-3 py-2 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-500;
+}
+
+
+.modal-dialog-xl {
+  @apply w-full max-w-2xl bg-white rounded-xl shadow-xl;
+}
+
+.modal-dialog-lg {
+  @apply w-full max-w-lg bg-white rounded-lg shadow-xl;
+}
