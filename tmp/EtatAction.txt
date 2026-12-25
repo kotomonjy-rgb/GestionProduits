@@ -1,0 +1,197 @@
+import { useState, useRef, useEffect, useCallback } from "react";
+import { Check, ChevronDown, CircleX, Undo2 } from "lucide-react";
+import { ETAT_TCA } from "../../constantes/BadgeMenu";
+import api from "../../services/tcaService";
+import type { ValiderDto } from "../../types/ValiderDto";
+
+export type EtatActionType = "valider" | "refuser" | "brouillon";
+
+export interface EtatActionProps {
+  code_badge: string;
+  onValider: (data: ValiderDto) => void | Promise<void>;
+  disabled?: boolean;
+}
+
+export function EtatAction({
+  code_badge,
+  onValider,
+  disabled = false,
+}: EtatActionProps) {
+  const [open, setOpen] = useState(false);
+  const [valider, setValider] = useState<ValiderDto | null>(null);
+  const [loadingValider, setLoadingValider] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  // Fermer le menu si on clique en dehors
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+        setOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  const chargerValider = useCallback(async (signal?: AbortSignal) => {
+    if (!code_badge) {
+      setValider(null);
+      return;
+    }
+
+    try {
+      setLoadingValider(true);
+      const response = await api.get("/Badge/ActionGet", {
+        params: { code_badge },
+        signal,
+      });
+
+      if (response.data?.Success) {
+        setValider(response.data.Data ?? null);
+      } else {
+        setValider(null);
+      }
+    } catch (err: unknown) {
+      if ((err as { name?: string })?.name !== "CanceledError") {
+        console.error("Erreur chargement action badge :", err);
+        setValider(null);
+      }
+    } finally {
+      setLoadingValider(false);
+    }
+  }, [code_badge]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    chargerValider(controller.signal);
+    return () => controller.abort();
+  }, [chargerValider]);
+
+  // Gardes placées après tous les hooks React
+  if (loadingValider) {
+    return (
+      <span className="inline-flex items-center rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-500">
+        Chargement...
+      </span>
+    );
+  }
+
+  if (!valider) {
+    return (
+      <span className="inline-flex items-center rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-500">
+        Inconnu
+      </span>
+    );
+  }
+
+  const etatInfo = ETAT_TCA.find((e) => e.code === String(valider.Etat));
+
+  if (!etatInfo) {
+    return (
+      <span className="inline-flex items-center rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-500">
+        Inconnu
+      </span>
+    );
+  }
+
+  const Icon = etatInfo.icon;
+  const hasAnyAction = Boolean(
+    valider.Validable || valider.Refusable || valider.Annulable
+  );
+
+  const handleSelect = async (action: number) => {
+    setOpen(false);
+
+    let nextEtatEnd = valider.EtatEnd;
+    let nextAction = valider.Action;
+    if (action === 0) {
+      nextAction = valider.Action;
+    } else if (action === 1) {
+      nextEtatEnd = 2;
+      nextAction = "Refuser";
+    } else if (action === 2) {
+      nextEtatEnd = 0;
+      nextAction = "Retour brouillon";
+    }
+
+    const updatedValider: ValiderDto = {
+      ...valider,
+      EtatEnd: nextEtatEnd, Action :nextAction
+    };
+
+    setValider(updatedValider);
+    await onValider(updatedValider);
+  };
+
+  return (
+    <>
+      {!hasAnyAction ? (
+        <button
+          type="button"
+          disabled={disabled}
+          className={`inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-current/5 px-3.5 py-2 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-50 ${etatInfo.colorClass}`}
+        >
+          <Icon size={16} />
+          <span>{etatInfo.nom}</span>
+        </button>
+      ) : (
+        <div ref={menuRef} className="relative inline-block">
+          <button
+            type="button"
+            disabled={disabled}
+            onClick={() => setOpen((prev) => !prev)}
+            className={`inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-current/5 px-3.5 py-2 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-50 ${etatInfo.colorClass}`}
+          >
+            <Icon size={16} />
+            <span>{etatInfo.nom}</span>
+            <ChevronDown
+              className={`h-4 w-4 transition-transform ${
+                open ? "rotate-180" : ""
+              }`}
+            />
+          </button>
+
+          {open && !disabled && (
+            <div className="absolute right-0 z-10 mt-2 w-44 rounded-lg border border-slate-200 bg-white py-1 shadow-md">
+              {valider.Validable && (
+                <button
+                  type="button"
+                  onClick={() => handleSelect(0)}
+                  className="flex w-full items-center gap-2 px-3 py-2 text-sm text-green-700 hover:bg-green-100"
+                >
+                  <Check className="h-4 w-4" />
+                  {valider.Action || "Valider"}
+                </button>
+              )}
+
+              {valider.Refusable && (
+                <button
+                  type="button"
+                  onClick={() => handleSelect(1)}
+                  className="flex w-full items-center gap-2 px-3 py-2 text-sm text-red-600 hover:bg-slate-50"
+                >
+                  <CircleX className="h-4 w-4" />
+                  Refuser
+                </button>
+              )}
+
+              {valider.Annulable && (
+                <div>
+                  <hr className="my-1 border-slate-100" />
+                  <button
+                    type="button"
+                    onClick={() => handleSelect(2)}
+                    className="flex w-full items-center gap-2 px-3 py-2 text-sm text-slate-600 hover:bg-slate-50"
+                  >
+                    <Undo2 className="h-4 w-4" />
+                    Retour Brouillon
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+    </>
+  );
+}

@@ -1,0 +1,20 @@
+import { ETAT_TCA, TYPE_TCA } from "../src/constantes/BadgeMenu";
+import { EtatDropdown } from "../src/components/badges/BadgeDropdown";
+
+interface Props {
+    filterEtat: string;
+    onFilterEtatChange: (value: string) => void;
+}
+
+export default function NTHeader({
+    filterEtat,
+    onFilterEtatChange
+}: Props) {
+
+    return (
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+            <EtatDropdown options={ETAT_TCA} value={filterEtat} onChange={onFilterEtatChange} />
+            <EtatDropdown options={TYPE_TCA} value={filterEtat} onChange={onFilterEtatChange} />
+        </div>
+    );
+}

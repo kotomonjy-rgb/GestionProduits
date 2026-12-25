@@ -11,12 +11,14 @@ import Dashboard from "./pages/Dasboard";
 import Utilisateurs from "./pages/Utilisateurs";
 import Layout from "./layouts/Layout";
 import Parametres from "./pages/Parametres";
-import Fruits from "./pages/Fruits";
-import Categories from "./pages/Categories";
-import Produits from "./pages/Produits";
 import Logout from "./pages/Logout";
 import Login from "./pages/Login";
-
+import Organismes from "./pages/Organismes";
+import Badges from "./pages/Badges";
+import NT from "./pages/NT";
+import Statistiques from "./pages/Statistiques";
+import UserPasswordChange from "./pages/UserPasswordChange";
+import Paiements from "./pages/Paiements";
 export default function App() {
 
   const [isConnected, setIsConnected] = useState(
@@ -53,10 +55,10 @@ export default function App() {
         <Route
           element={
             isConnected
-              ? <Layout onLogout={deconnecter} />
+              ? <Layout />
               : <Navigate to="/login" replace />
           }
-        >
+        >         
 
           <Route
             path="/"
@@ -64,20 +66,39 @@ export default function App() {
           />
 
           <Route
-            path="/fruits"
-            element={<Fruits />}
+            path="/badges"
+            element={<Badges TypeBadge="0" key="tca-traitement"/>}
           />
 
           <Route
-            path="/categories"
-            element={<Categories />}
+            path="/nt"
+            element={<NT />}
           />
 
           <Route
-            path="/produits"
-            element={<Produits />}
+            path="/paiements"
+            element={<Paiements />}
           />
 
+          <Route
+            path="/tcaValides"
+            element={<Badges TypeBadge="1" key="tca-valide"/>}
+          />
+
+          <Route
+            path="/tcaInvalides"
+            element={<Badges TypeBadge="2" key="tca-invvalide"/>}
+          />
+
+          <Route
+            path="/statistiques"
+            element={<Statistiques />}
+          />
+
+          <Route
+            path="/organismes"
+            element={<Organismes />}
+          />
           <Route
             path="/utilisateurs"
             element={<Utilisateurs />}
@@ -88,6 +109,11 @@ export default function App() {
             element={<Parametres />}
           />
 
+          <Route
+            path="/userPasswordChange"
+            element={<UserPasswordChange />}
+          />
+          
           <Route
             path="/logout"
             element={<Logout onLogout={deconnecter} />}
